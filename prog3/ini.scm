@@ -414,7 +414,7 @@
     ((rational? x)
      (write (numerator x))
      (if (b= (denominator x) 1) #t
-      ( (display "/") (write (denominator x)))))
+      (begin (display "/") (write (denominator x)))))
 
 
     ((null? x)
