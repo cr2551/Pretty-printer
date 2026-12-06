@@ -18,6 +18,8 @@
    )
 )
 
+
+
 (define (number? x)
   (cond
     ((primitive-int? x) #t)
@@ -26,17 +28,28 @@
   )
 )
 
+(define (simplify x)
+  (if (primitive-int? x) x)
+    (make-rational (cadr x) (caddr x))
+)
+
+
 (define (numerator r)
+  (define num (simplify r))
+
   (cond
-  ((primitive-int? r) r)
-  ((rational? r) (cadr r))
+  ((primitive-int? num) num)
+  ((rational? num) (cadr num))
   )
 )
 
+
+
 (define (denominator r)
+  (define num (simplify r))
   (cond
-    ((primitive-int? r) 1)
-    ((rational? r) (caddr r))
+    ((primitive-int? num) 1)
+    ((rational? num) (caddr num))
   )
 )
 
@@ -125,22 +138,14 @@
 )
 )
 
-(define (bin-lcm x y xo yo)
-  (cond
-    ((= x y) x )
-    ((< x y) (bin-lcm (+ x xo) y xo yo ))
-    ((> x y) (bin-lcm x (+ y yo) xo yo))
-  )
-)
+(define (bin-lcm x y)
+  (if (or (b= x 0) (b= y 0)) 0
+      (int-abs (b* (b/ x (gcd x y)) y))))
 
-(define (lcm x y . l)
-  (define result
-    (if (or (b= x 0) (b= y 0)) 0
-        (int-abs (b* (b/ x (gcd x y)) y))))
-  (if (null? l) result
-    (apply lcm (cons result l))
-  )
-)
+(define (lcm . l)
+  (if (null? l) 1
+      (bin-lcm (car l) (apply lcm (cdr l)))))
+
 
 (define (zero? n)  
   (cond
@@ -148,6 +153,7 @@
     ((rational? n) (= (numerator n) 0))
   )
 )
+
 (define (positive? n)  
   (cond
     ((primitive-int? n) (bpositive? n))
@@ -320,6 +326,33 @@
       (accumulate-left rational-div x l))
 )
 
+
+(define (assq key alist)
+  (cond
+    ((null? alist)  #f)
+    ((eq? key (car (car alist))) (car alist))
+     (else (assq key (cdr alist)))
+    )
+)
+
+(define (assv key alist)
+  (cond
+    ((null? alist)  #f)
+    ((eqv? key (car (car alist))) (car alist))
+    (else (assv key (cdr alist)))
+    )
+)
+
+(define (assoc key alist)
+  (cond
+    ((null? alist) #f)
+    ((equal? key (car (car alist))) (car alist))
+    (else (assoc key (cdr alist)))
+    )
+  )
+
+
+
 (define (not b) (if b #f #t))
 (define (and x y) (if x y #f))
 (define (or x y) (if x #t y))
@@ -380,8 +413,9 @@
 
     ((rational? x)
      (write (numerator x))
-     (display "/")
-     (write (denominator x)))
+     (if (b= (denominator x) 1) #t
+      (begin (display "/") (write (denominator x))))
+
 
     ((null? x)
      (display "()"))
