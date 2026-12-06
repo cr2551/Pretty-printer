@@ -29,8 +29,8 @@
 )
 
 (define (simplify x)
-  (if (primitive-int? x) x)
-    (make-rational (cadr x) (caddr x))
+  (if (primitive-int? x) x
+    (make-rational (cadr x) (caddr x)))
 )
 
 
@@ -414,7 +414,7 @@
     ((rational? x)
      (write (numerator x))
      (if (b= (denominator x) 1) #t
-      (begin (display "/") (write (denominator x)))))
+      ( (display "/") (write (denominator x)))))
 
 
     ((null? x)
