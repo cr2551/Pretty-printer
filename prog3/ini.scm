@@ -238,14 +238,14 @@
 
 (define (min x . l)
   (if (null? l) x
-    (min (binmin x (car l) (cdr l)))
+    (apply min (cons (binmin x (car l)) (cdr l)))
   )
 
 )
 
 (define (max x . l)
   (if (null? l) x
-    (min (binmax x (car l) (cdr l)))
+    (apply max (cons (binmax x (car l)) (cdr l)))
   )
 )
 
