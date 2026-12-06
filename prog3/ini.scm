@@ -175,37 +175,25 @@
   )
 )
 
-(define (make-rational a b) 
-
-  
-  (define rat-gcd (gcd (int-abs a) (int-abs b)))
-  (define new-a (if (b< b 0) (b- 0 (b/ a rat-gcd)) (b/ a rat-gcd)))
-  (define new-b (b/ (int-abs b) rat-gcd))
-
-  (if (= 1 new-b) new-a ; jus return the integer if b is 1
-    (list 'rational new-a new-b)
-  )
-
-)
+(define (make-rational a b)
+  (let* ((rat-gcd (gcd (int-abs a) (int-abs b)))
+         (new-a (if (b< b 0)
+                    (b- 0 (b/ a rat-gcd))
+                    (b/ a rat-gcd)))
+         (new-b (b/ (int-abs b) rat-gcd)))
+    (if (= 1 new-b)
+        new-a
+        (list 'rational new-a new-b))))
 
 (define (rational-comparison x y op)
-  (define numx (numerator x))
-  (define numy (numerator y))
-
-  (define denx (denominator x))
-  (define deny (denominator y))
-
-  ; (if (b= denx deny)
-   ; (op numx numy))
-    
-  
-    ; otherwise compute lcm
-  (define lcd (lcm denx deny) )
-  (define scalex (b/ lcd (denominator x)))
-  (define scaley (b/ lcd (denominator y)))
-  (op (b* scalex numx) (b* scaley numy))
-
-)
+  (let* ((numx (numerator x))
+         (numy (numerator y))
+         (denx (denominator x))
+         (deny (denominator y))
+         (lcd (lcm denx deny))
+         (scalex (b/ lcd denx))
+         (scaley (b/ lcd deny)))
+    (op (b* scalex numx) (b* scaley numy))))
 
 
 (define (b> x y) (b< y x))
@@ -262,15 +250,14 @@
 )
 
 (define (rational-add-sub x y op)
-  
-  (define denx (denominator x))
-  (define deny (denominator y))
-    ; otherwise compute lcm
-  (define lcd (lcm denx deny) )
-  (define scalex (b/ lcd denx ))
-  (define scaley (b/ lcd deny))
-  (make-rational (op (b* scalex (numerator x)) (b* scaley (numerator y))) lcd)
-)
+  (let* ((denx (denominator x))
+         (deny (denominator y))
+         (lcd (lcm denx deny))
+         (scalex (b/ lcd denx))
+         (scaley (b/ lcd deny)))
+    (make-rational
+      (op (b* scalex (numerator x)) (b* scaley (numerator y)))
+      lcd)))
 
 (define (rational-mult x y)
   
