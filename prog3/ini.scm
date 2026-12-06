@@ -114,10 +114,16 @@
 
 ; gcd(a, b) = gcd(b, a mod b)
 ; source: Khan Academy, https://www.khanacademy.org/computing/computer-science/cryptography/modarithmetic/a/the-euclidean-algorithm
-(define (gcd a b)
+(define (bin-gcd a b)
   (if (b= b 0)
       (int-abs a)
-      (gcd (int-abs b) (remainder (int-abs a) (int-abs b)))))
+      (bin-gcd (int-abs b) (remainder (int-abs a) (int-abs b)))))
+
+(define (gcd . l)
+  (if (null? l) 0
+  (bin-gcd (car l) (apply gcd (cdr l)))
+)
+)
 
 (define (bin-lcm x y xo yo)
   (cond
