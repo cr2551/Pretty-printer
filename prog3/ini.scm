@@ -224,6 +224,31 @@
 (define (bpositive? x) (b< 0 x))
 (define (bnegative? x) (b< x 0))
 
+(define (binmin x y) 
+  (if (<= x y) x
+    y
+  )
+)
+
+(define (binmax x y) 
+  (if (>= x y) x
+    y
+  )
+)
+
+(define (min x . l)
+  (if (null? l) x
+    (min (binmin x (car l) (cdr l)))
+  )
+
+)
+
+(define (max x . l)
+  (if (null? l) x
+    (min (binmax x (car l) (cdr l)))
+  )
+)
+
 (define (rational-add-sub x y op)
   
   (define denx (denominator x))
